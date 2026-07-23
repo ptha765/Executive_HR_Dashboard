@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<!--
+  HR Digital Products — Executive Training Dashboard
+  Version: v3.0 — One-Page Summary Redesign
+  Owner: Pattamapanee Thassakhorn
+  Copyright: © 2025 HR Digital Products by Pattamapanee Thassakhorn
+  License: Single Company License
+-->
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Training Dashboard | HR Digital Products</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ── RESET & TOKENS ── */
+:root{
+  --navy:#1B2B4B; --blue:#2563EB; --lblue:#DBEAFE;
+  --teal:#0F766E; --lteal:#CCFBF1;
+  --orange:#EA580C; --lorange:#FFEDD5;
+  --green:#10b981; --lgreen:#D1FAE5;
+  --red:#EF4444;   --lred:#FEE2E2;
+  --yellow:#F59E0B;--lyellow:#FEF3C7;
+  --gray:#F1F5F9;  --white:#fff;
+  --card-shadow:0 2px 10px rgba(0,0,0,.08);
+  --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Arial,sans-serif;background:var(--gray);color:var(--navy);font-size:14px;}
+
+/* ── COPYRIGHT BAR ── */
+.cr-bar{
+  background:#FFF8E7;border-bottom:2px solid var(--orange);
+  padding:6px 20px;font-size:11px;text-align:center;font-weight:bold;
+}
+
+/* ── TOP HEADER ── */
+.top-hdr{
+  background:var(--navy);color:white;
+  padding:16px 28px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+}
+.top-hdr h1{font-size:21px;display:flex;align-items:center;gap:8px;}
+.top-hdr .sub{font-size:12px;color:#93c5fd;margin-top:3px;}
+.hdr-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.lang-tog{display:flex;background:rgba(255,255,255,.15);border-radius:6px;padding:3px;}
+.lang-tog button{padding:5px 13px;border:none;background:transparent;color:white;cursor:pointer;font-weight:bold;font-size:12px;border-radius:4px;}
+.lang-tog button.active{background:var(--blue);}
+.btn{padding:8px 15px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;transition:all .2s;white-space:nowrap;}
+.btn-teal{background:var(--teal);color:white;}.btn-teal:hover{opacity:.85;}
+.btn-green{background:var(--green);color:white;}.btn-green:hover{opacity:.85;}
+
+/* ── UPLOAD & CONFIG ZONE ── */
+.config-zone{
+  background:white;margin:16px 24px 0;border-radius:var(--radius);
+  padding:16px 22px;
+  display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;
+  border:2px dashed var(--blue);
+}
+.upload-left{flex:0 0 auto;}
+.file-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 18px;background:var(--lblue);color:var(--blue);
+  border-radius:6px;cursor:pointer;font-weight:bold;font-size:13px;transition:all .2s;
+}
+.file-btn:hover{background:var(--blue);color:white;}
+.upload-hint{font-size:11px;color:#888;margin-top:7px;line-height:1.65;}
+
+/* Column detection pills */
+.col-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.pill{font-size:10px;padding:2px 9px;border-radius:20px;font-weight:bold;}
+.pill-ok{background:var(--lgreen);color:#065f46;}
+.pill-miss{background:var(--lred);color:#7f1d1d;}
+
+.cfg-items{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-left:auto;}
+.cfg-item{display:flex;flex-direction:column;gap:4px;}
+.cfg-item label{font-size:10px;font-weight:bold;color:var(--navy);}
+.cfg-item input{
+  padding:8px 10px;border:1.5px solid var(--blue);border-radius:6px;
+  font-size:13px;width:138px;
+}
+.cfg-item small{font-size:9px;color:#aaa;}
+
+/* Status strip */
+.status-strip{
+  background:var(--lteal);padding:7px 24px;
+  font-size:12px;color:var(--teal);font-weight:bold;display:none;
+}
+
+/* ── MAIN LAYOUT ── */
+.page{padding:0 24px 40px;}
+
+/* ── KPI STRIP (5 cards in a row) ── */
+.kpi-strip{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:14px;
+  margin-top:20px;margin-bottom:20px;
+}
+.kpi-card{
+  background:white;padding:18px 16px;
+  border-radius:var(--radius);
+  border-top:4px solid var(--blue);
+  box-shadow:var(--card-shadow);
+  transition:transform .18s;
+}
+.kpi-card:hover{transform:translateY(-3px);}
+.kpi-card.c-teal{border-top-color:var(--teal);}
+.kpi-card.c-orange{border-top-color:var(--orange);}
+.kpi-card.c-green{border-top-color:var(--green);}
+.kpi-card.c-blue{border-top-color:var(--blue);}
+.kc-th{font-size:11px;font-weight:bold;margin-bottom:2px;}
+.kc-en{font-size:9px;color:#999;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;}
+.kc-val{font-size:28px;font-weight:bold;color:var(--navy);line-height:1;}
+.kc-sub{font-size:11px;color:#999;margin-top:5px;}
+.kc-tag{font-size:10px;padding:2px 7px;border-radius:3px;display:inline-block;margin-top:5px;font-weight:bold;}
+.t-ok{background:var(--lgreen);color:#065f46;}
+.t-warn{background:var(--lyellow);color:#92400e;}
+.t-bad{background:var(--lred);color:#7f1d1d;}
+
+/* ── MIDDLE ROW: Donut + Monthly Chart ── */
+.mid-row{
+  display:grid;
+  grid-template-columns:340px 1fr;
+  gap:16px;
+  margin-bottom:16px;
+}
+.chart-card{
+  background:white;padding:20px;
+  border-radius:var(--radius);
+  box-shadow:var(--card-shadow);
+}
+.chart-card-title{
+  font-size:13px;font-weight:bold;color:var(--navy);
+  margin-bottom:14px;padding-bottom:9px;
+  border-bottom:2px solid var(--lblue);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.chart-card-title span{font-size:10px;color:#aaa;font-weight:normal;}
+
+/* ── BOTTOM ROW: Department Table ── */
+.dept-card{
+  background:white;padding:20px;
+  border-radius:var(--radius);
+  box-shadow:var(--card-shadow);
+  margin-bottom:16px;
+}
+.dept-card-title{
+  font-size:13px;font-weight:bold;color:var(--navy);
+  margin-bottom:14px;padding-bottom:9px;
+  border-bottom:2px solid var(--lblue);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.dept-sort-hint{font-size:10px;color:#aaa;font-weight:normal;}
+
+/* Department table */
+.dept-tbl{width:100%;border-collapse:collapse;}
+.dept-tbl thead tr{background:var(--navy);color:white;}
+.dept-tbl th{padding:10px 12px;text-align:left;font-size:11px;font-weight:bold;cursor:pointer;user-select:none;}
+.dept-tbl th:hover{background:#2d3f6a;}
+.dept-tbl th .sort-arrow{margin-left:4px;opacity:.6;}
+.dept-tbl td{padding:10px 12px;border-bottom:1px solid #eee;font-size:12px;vertical-align:middle;}
+.dept-tbl tbody tr:hover{background:var(--lblue);cursor:pointer;}
+.dept-tbl tbody tr.expanded{background:var(--lblue);}
+
+/* Progress bar */
+.bar-wrap{background:#e5e7eb;border-radius:999px;height:7px;width:100px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px;}
+.bar-fill{height:100%;border-radius:999px;}
+.bf-g{background:var(--green);}
+.bf-y{background:var(--yellow);}
+.bf-r{background:var(--red);}
+
+/* Drill-down sub-row */
+.drill-row{display:none;background:#f8fafc;}
+.drill-row td{padding:0;}
+.drill-inner{padding:10px 16px 14px 36px;}
+.drill-title{font-size:11px;font-weight:bold;color:var(--navy);margin-bottom:8px;}
+.drill-tbl{width:100%;border-collapse:collapse;font-size:11px;}
+.drill-tbl th{padding:6px 10px;background:var(--lblue);color:var(--blue);font-weight:bold;text-align:left;}
+.drill-tbl td{padding:6px 10px;border-bottom:1px solid #e5e7eb;}
+
+/* Status badge */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:bold;}
+.bd-ok{background:var(--lgreen);color:#065f46;}
+.bd-on{background:var(--lyellow);color:#92400e;}
+.bd-no{background:var(--lred);color:#7f1d1d;}
+
+/* No data state */
+.empty-state{text-align:center;padding:50px 20px;color:#ccc;}
+.empty-state .icon{font-size:44px;margin-bottom:10px;}
+.empty-state p{font-size:13px;}
+
+/* Footer */
+footer{
+  background:var(--navy);color:white;text-align:center;
+  padding:14px;font-size:11px;
+  border-top:3px solid var(--orange);
+}
+
+/* Responsive */
+@media(max-width:900px){
+  .kpi-strip{grid-template-columns:repeat(3,1fr);}
+  .mid-row{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .kpi-strip{grid-template-columns:repeat(2,1fr);}
+  .top-hdr{flex-direction:column;align-items:flex-start;}
+  .config-zone{flex-direction:column;}
+  .cfg-items{margin-left:0;}
+  .page{padding:0 12px 30px;}
+}
+</style>
+</head>
+<body>
+
+<!-- COPYRIGHT BAR -->
+<div class="cr-bar">
+  © 2025 HR Digital Products by Pattamapanee Thassakhorn | Unauthorized resale or redistribution is strictly prohibited.
+</div>
+
+<!-- HEADER -->
+<div class="top-hdr">
+  <div>
+    <h1>📊 <span id="h-title">Executive Training Dashboard</span></h1>
+    <div class="sub" id="h-sub">สรุปผลการอบรมสำหรับผู้บริหาร — Executive Summary View</div>
+  </div>
+  <div class="hdr-right">
+    <div class="lang-tog">
+      <button class="active" onclick="setLang('th',this)">ไทย</button>
+      <button onclick="setLang('en',this)">English</button>
+    </div>
+    <button class="btn btn-teal" onclick="exportPDF()">📄 <span id="btn-pdf">ส่งออก PDF</span></button>
+    <button class="btn btn-green" onclick="downloadTemplate()">📥 <span id="btn-tmpl">Excel Template สำหรับอัพโหลดข้อมูลดิบ</span></button>
+  </div>
+</div>
+
+<!-- UPLOAD & CONFIG -->
+<div class="config-zone">
+  <div class="upload-left">
+    <label class="file-btn" for="file-in">
+      📤 <span id="lbl-upload">Upload Excel File</span>
+    </label>
+    <input type="file" id="file-in" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleUpload(event)">
+    <div class="upload-hint" id="lbl-hint">
+      ใช้ไฟล์ <strong>Training_Dashboard_v2.xlsx</strong> สำหรับข้อมูลครบถ้วน<br>
+      Columns 1–7 (Basic): ID · Name · Dept · Course · Date · Hours · Status<br>
+      Columns 8–10 (Extended): <strong>Cost (฿) · Category · Provider</strong>
+    </div>
+    <div class="col-pills" id="col-pills" style="display:none;">
+      <span class="pill pill-ok" id="pk-basic">✓ Basic (7 cols)</span>
+      <span class="pill pill-miss" id="pk-cost">✗ Cost (฿)</span>
+      <span class="pill pill-miss" id="pk-cat">✗ Category</span>
+    </div>
+  </div>
+  <div class="cfg-items">
+    <div class="cfg-item">
+      <label id="lbl-emp">👥 <span id="lbl-emp-txt">จำนวนพนักงานทั้งหมด</span></label>
+      <input type="number" id="cfg-emp" placeholder="เช่น 1470" min="1" oninput="recalc()">
+      <small id="lbl-emp-h">ใส่ headcount จริง เพื่อคำนวน % ที่ถูกต้อง</small>
+    </div>
+    <div class="cfg-item">
+      <label id="lbl-yr">📅 <span id="lbl-yr-txt">ปีที่แสดงข้อมูล</span></label>
+      <input type="number" id="cfg-yr" value="2024" min="2020" max="2030" oninput="recalc()">
+      <small id="lbl-yr-h">ใช้กรองข้อมูล Monthly Chart</small>
+    </div>
+  </div>
+</div>
+
+<div class="status-strip" id="status-strip">✅ <span id="status-txt">โหลดข้อมูลสำเร็จ</span></div>
+
+<!-- MAIN PAGE -->
+<div class="page">
+
+  <!-- KPI STRIP — 5 cards -->
+  <div class="kpi-strip">
+    <div class="kpi-card c-teal">
+      <div class="kc-th" id="k1-th">% พนักงานที่ได้รับการอบรม</div>
+      <div class="kc-en">Training Completion Rate</div>
+      <div class="kc-val" id="kv-comp">—</div>
+      <div class="kc-sub" id="ks-comp">of total employees</div>
+      <span class="kc-tag" id="kt-comp">Target: 90%</span>
+    </div>
+    <div class="kpi-card c-blue">
+      <div class="kc-th" id="k2-th">ชั่วโมงอบรมเฉลี่ยต่อคน</div>
+      <div class="kc-en">Avg Training Hours / Employee</div>
+      <div class="kc-val" id="kv-hrs">—</div>
+      <div class="kc-sub">hrs / person</div>
+      <span class="kc-tag" id="kt-hrs">Target: 20 hrs</span>
+    </div>
+    <div class="kpi-card c-orange">
+      <div class="kc-th" id="k3-th">ค่าใช้จ่ายอบรมรวม (YTD)</div>
+      <div class="kc-en">Total Training Cost YTD</div>
+      <div class="kc-val" id="kv-cost">—</div>
+      <div class="kc-sub" id="ks-cost">฿ ทั้งหมด</div>
+    </div>
+    <div class="kpi-card c-green">
+      <div class="kc-th" id="k4-th">จำนวนหลักสูตรทั้งหมด</div>
+      <div class="kc-en">Total Unique Courses</div>
+      <div class="kc-val" id="kv-crs">—</div>
+      <div class="kc-sub" id="ks-crs">หลักสูตรทั้งหมด</div>
+    </div>
+    <div class="kpi-card c-blue">
+      <div class="kc-th" id="k5-th">พนักงาน On-Process</div>
+      <div class="kc-en">Employees On-Process</div>
+      <div class="kc-val" id="kv-onproc">—</div>
+      <div class="kc-sub" id="ks-onproc">กำลังอบรม</div>
+    </div>
+  </div>
+
+  <!-- MIDDLE ROW: Donut + Monthly -->
+  <div class="mid-row">
+
+    <!-- LEFT: Training Completion Donut -->
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <span id="ch1-title">สถานะการอบรมพนักงาน</span>
+        <span id="ch1-note">(ตามจำนวนพนักงานทั้งหมด)</span>
+      </div>
+      <canvas id="chartDonut" style="max-height:240px;"></canvas>
+      <div id="donut-legend" style="margin-top:14px;display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+
+    <!-- RIGHT: Monthly Bar Chart -->
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <span id="ch2-title">จำนวนหลักสูตรอบรมรายเดือน (ม.ค.–ธ.ค.)</span>
+        <span id="ch2-year" style="color:#888;font-size:10px;"></span>
+      </div>
+      <canvas id="chartMonthly" style="max-height:240px;"></canvas>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM: Department Drill-down Table -->
+  <div class="dept-card">
+    <div class="dept-card-title">
+      <span id="dept-title">📋 สรุปตามหน่วยงาน — คลิกแถวเพื่อดูรายหลักสูตร</span>
+      <span class="dept-sort-hint" id="dept-sort-hint">คลิก Header เพื่อ Sort ↕</span>
+    </div>
+    <div id="dept-content">
+      <div class="empty-state">
+        <div class="icon">📂</div>
+        <p id="empty-msg">กรุณา Upload ไฟล์ Excel เพื่อแสดงข้อมูล</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .page -->
+
+<footer>
+  <p>© 2025 HR Digital Products by Pattamapanee Thassakhorn</p>
+  <p style="font-size:10px;margin-top:4px;">Single Company License | Unauthorized resale or redistribution is strictly prohibited | Executive Training Dashboard v3.0</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let LANG = 'th';
+let DATA = [];
+let hasCost = false, hasCat = false;
+let CHARTS = {};
+let sortCol = null, sortAsc = true;
+let deptStats = {};   // computed once, reused for drill-down
+
+/* ═══════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════ */
+const TR = {
+  th:{
+    'h-title':'Executive Training Dashboard',
+    'h-sub':'สรุปผลการอบรมสำหรับผู้บริหาร — Executive Summary View',
+    'btn-pdf':'ส่งออก PDF','btn-tmpl':'Excel Template สำหรับอัพโหลดข้อมูลดิบ',
+    'lbl-upload':'Upload ไฟล์ Excel',
+    'lbl-emp-txt':'จำนวนพนักงานทั้งหมด','lbl-emp-h':'ใส่ headcount จริง เพื่อคำนวน % ที่ถูกต้อง',
+    'lbl-yr-txt':'ปีที่แสดงข้อมูล','lbl-yr-h':'ใช้กรองข้อมูล Monthly Chart',
+    'k1-th':'% พนักงานที่ได้รับการอบรม',
+    'k2-th':'ชั่วโมงอบรมเฉลี่ยต่อคน',
+    'k3-th':'ค่าใช้จ่ายอบรมรวม (YTD)',
+    'k4-th':'จำนวนหลักสูตรทั้งหมด',
+    'k5-th':'พนักงาน On-Process',
+    'ks-crs':'หลักสูตรทั้งหมด','ks-onproc':'กำลังอบรม',
+    'ch1-title':'สถานะการอบรมพนักงาน','ch1-note':'(ตามจำนวนพนักงานทั้งหมด)',
+    'ch2-title':'จำนวนหลักสูตรอบรมรายเดือน (ม.ค.–ธ.ค.)',
+    'dept-title':'📋 สรุปตามหน่วยงาน — คลิกแถวเพื่อดูรายหลักสูตร',
+    'dept-sort-hint':'คลิก Header เพื่อ Sort ↕',
+    'empty-msg':'กรุณา Upload ไฟล์ Excel เพื่อแสดงข้อมูล',
+  },
+  en:{
+    'h-title':'Executive Training Dashboard',
+    'h-sub':'Employee Training Analytics — Executive Summary View',
+    'btn-pdf':'Export PDF','btn-tmpl':'Excel Template for Data Upload',
+    'lbl-upload':'Upload Excel File',
+    'lbl-emp-txt':'Total Current Employees','lbl-emp-h':'Enter headcount for accurate % calculation',
+    'lbl-yr-txt':'Report Year','lbl-yr-h':'Filter for Monthly Chart',
+    'k1-th':'% Employees Trained',
+    'k2-th':'Avg Training Hours / Employee',
+    'k3-th':'Total Training Cost YTD',
+    'k4-th':'Total Unique Courses',
+    'k5-th':'Employees On-Process',
+    'ks-crs':'unique courses','ks-onproc':'currently training',
+    'ch1-title':'Training Completion Status','ch1-note':'(Based on Total Employees)',
+    'ch2-title':'Monthly Training Courses (Jan–Dec)',
+    'dept-title':'📋 Department Summary — Click row to drill down by course',
+    'dept-sort-hint':'Click header to sort ↕',
+    'empty-msg':'Please upload an Excel file to view data',
+  }
+};
+function t(id){ return TR[LANG][id] || TR.th[id] || ''; }
+function setLang(l, btn){
+  LANG = l;
+  document.querySelectorAll('.lang-tog button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  Object.keys(TR[l]).forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent=TR[l][id];
+  });
+  if(DATA.length) renderAll();
+}
+
+/* ═══════════════════════════════════════════
+   FORMATTERS
+═══════════════════════════════════════════ */
+const fB = v => '฿' + Math.round(v).toLocaleString();
+const fN = v => Math.round(v).toLocaleString();
+const fP = (v,d=1) => v.toFixed(d)+'%';
+
+/* ═══════════════════════════════════════════
+   DONUT LABEL PLUGIN
+═══════════════════════════════════════════ */
+const donutLabelPlugin = {
+  id:'donutLabel',
+  afterDatasetsDraw(chart){
+    const {ctx,data} = chart;
+    data.datasets.forEach((ds,di)=>{
+      chart.getDatasetMeta(di).data.forEach((arc,idx)=>{
+        const val = ds.data[idx];
+        if(!val) return;
+        const total = ds.data.reduce((a,b)=>a+b,0);
+        const seg   = arc.endAngle - arc.startAngle;
+        if(seg < 0.3) return;
+        const mid = arc.startAngle + seg/2;
+        const r   = (arc.outerRadius + arc.innerRadius)/2;
+        const x   = arc.x + Math.cos(mid)*r;
+        const y   = arc.y + Math.sin(mid)*r;
+        ctx.save();
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.font='bold 12px Arial'; ctx.fillStyle='#fff';
+        ctx.fillText(fN(val), x, y-7);
+        ctx.font='10px Arial';
+        ctx.fillText(fP(val/total*100), x, y+7);
+        ctx.restore();
+      });
+    });
+  }
+};
+Chart.register(donutLabelPlugin);
+
+/* ═══════════════════════════════════════════
+   UPLOAD
+═══════════════════════════════════════════ */
+function handleUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const wb = XLSX.read(ev.target.result,{type:'array'});
+      const wsName = wb.SheetNames.includes('Data Entry') ? 'Data Entry' : wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wsName],{header:1});
+
+      // Auto-detect data start row
+      let start = 1;
+      for(let i=0; i<Math.min(6,rows.length); i++){
+        const r=rows[i]; if(!r||!r[0]) continue;
+        const v=String(r[0]).toLowerCase();
+        if(v.includes('employee')||v.includes('emp')||v==='id'||v.includes('รหัส')){ start=i+1; break; }
+      }
+      if(rows[1]&&String(rows[1][0]||'').includes('Employee')) start=2;
+      if(rows[2]&&String(rows[2][0]||'').includes('รหัส')) start=3;
+
+      DATA=[];
+      for(let i=start;i<rows.length;i++){
+        const r=rows[i];
+        if(!r||!r[0]) continue;
+        let d=r[4];
+        if(typeof d==='number') d=new Date((d-25569)*86400000);
+        else if(typeof d==='string'){d=new Date(d);if(isNaN(d))d=null;}
+        DATA.push({
+          id:String(r[0]).trim(), name:String(r[1]||'').trim(),
+          dept:String(r[2]||'').trim(), course:String(r[3]||'').trim(),
+          date: d instanceof Date&&!isNaN(d)?d:null,
+          hours:parseFloat(r[5])||0, status:String(r[6]||'').trim(),
+          cost:parseFloat(r[7])||0,
+          category:String(r[8]||'').trim(),
+          provider:String(r[9]||'').trim(),
+        });
+      }
+
+      hasCost = DATA.some(r=>r.cost>0);
+      hasCat  = DATA.some(r=>r.category!=='');
+
+      // Update pills
+      const pills=document.getElementById('col-pills');
+      pills.style.display='flex';
+      setPill('pk-cost', hasCost, 'Cost (฿)');
+      setPill('pk-cat',  hasCat,  'Category');
+
+      // Status strip
+      const ss=document.getElementById('status-strip');
+      ss.style.display='block';
+      const uniq=[...new Set(DATA.map(r=>r.id))].length;
+      document.getElementById('status-txt').textContent =
+        `✅ โหลด ${DATA.length} records | ${uniq} พนักงาน | `+
+        (hasCost?'Cost ✓':'Cost ✗')+' | '+
+        (hasCat?'Category ✓':'Category ✗');
+
+      renderAll();
+    }catch(err){ alert('Error: '+err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function setPill(id, ok, label){
+  const el=document.getElementById(id);
+  el.className='pill '+(ok?'pill-ok':'pill-miss');
+  el.textContent=(ok?'✓ ':'✗ ')+label;
+}
+
+function recalc(){ if(DATA.length) renderAll(); }
+
+/* ═══════════════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════════════ */
+function renderAll(){
+  const totalEmp = parseInt(document.getElementById('cfg-emp').value) || [...new Set(DATA.map(r=>r.id))].length;
+  const year     = parseInt(document.getElementById('cfg-yr').value)  || 2024;
+  renderKPIs(totalEmp);
+  renderDonut(totalEmp);
+  renderMonthly(year);
+  renderDeptTable(totalEmp);
+}
+
+/* ── KPIs ── */
+function renderKPIs(totalEmp){
+  const uniqueIds = [...new Set(DATA.map(r=>r.id))];
+  const completedIds = [...new Set(DATA.filter(r=>r.status==='Completed').map(r=>r.id))];
+  const onProcIds    = [...new Set(DATA.filter(r=>r.status==='On-Process'&&!completedIds.includes(r.id)).map(r=>r.id))];
+  const trained = completedIds.length;
+  const compPct = trained/totalEmp*100;
+  const totalHrs  = DATA.reduce((s,r)=>s+r.hours,0);
+  const totalCost = DATA.reduce((s,r)=>s+r.cost,0);
+  const avgHrs = totalHrs/(uniqueIds.length||1);
+  const courses = [...new Set(DATA.map(r=>r.course))].length;
+
+  const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  s('kv-comp', fP(compPct));
+  s('ks-comp', `${trained} of ${totalEmp} employees`);
+  const ct=document.getElementById('kt-comp');
+  ct.textContent='Target: 90%';
+  ct.className='kc-tag '+(compPct>=90?'t-ok':compPct>=75?'t-warn':'t-bad');
+
+  s('kv-hrs', avgHrs.toFixed(1));
+  const ht=document.getElementById('kt-hrs');
+  ht.textContent='Target: 20 hrs';
+  ht.className='kc-tag '+(avgHrs>=20?'t-ok':avgHrs>=15?'t-warn':'t-bad');
+
+  s('kv-cost', hasCost ? fB(totalCost) : '—');
+  s('ks-cost', hasCost ? `${DATA.length} records` : 'ต้องการ Col 8');
+
+  s('kv-crs', fN(courses));
+  s('kv-onproc', fN(onProcIds.length));
+  s('ks-onproc', LANG==='th'?'กำลังอบรม':'currently training');
+}
+
+/* ── DONUT ── */
+function renderDonut(totalEmp){
+  const completedIds = [...new Set(DATA.filter(r=>r.status==='Completed').map(r=>r.id))];
+  const onProcIds    = [...new Set(DATA.filter(r=>r.status==='On-Process'&&!completedIds.includes(r.id)).map(r=>r.id))];
+  const trained  = completedIds.length;
+  const onProc   = onProcIds.length;
+  const notYet   = Math.max(0, totalEmp - trained - onProc);
+
+  const labels = LANG==='th'
+    ? ['ผ่านการอบรมแล้ว','On-Process','ยังไม่ได้อบรม']
+    : ['Trained','On-Process','Not Yet Trained'];
+  const colors = ['#10b981','#F59E0B','#EF4444'];
+  const vals   = [trained, onProc, notYet];
+
+  const ctx = document.getElementById('chartDonut').getContext('2d');
+  if(CHARTS.donut) CHARTS.donut.destroy();
+  CHARTS.donut = new Chart(ctx,{
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:vals, backgroundColor:colors, borderColor:'#fff', borderWidth:3 }] },
+    options:{
+      responsive:true, cutout:'52%',
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${fN(ctx.parsed)} (${(ctx.parsed/totalEmp*100).toFixed(1)}%)`}}
+      }
+    }
+  });
+
+  // Custom legend with numbers
+  const leg = document.getElementById('donut-legend');
+  leg.innerHTML = labels.map((l,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span style="width:12px;height:12px;border-radius:50%;background:${colors[i]};flex-shrink:0;display:inline-block;"></span>
+      <span style="font-size:12px;color:var(--navy);">
+        <strong>${fN(vals[i])}</strong> คน
+        (${(vals[i]/totalEmp*100).toFixed(1)}%)
+        — ${l}
+      </span>
+    </div>`).join('');
+}
+
+/* ── MONTHLY BAR CHART ── */
+function renderMonthly(year){
+  const ML = LANG==='th'
+    ? ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']
+    : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const mData = Array.from({length:12},(_,m)=>{
+    const rows = DATA.filter(r=>r.date && r.date.getFullYear()===year && r.date.getMonth()===m);
+    return{
+      courses: [...new Set(rows.map(r=>r.course))].length,
+      emps:    [...new Set(rows.map(r=>r.id))].length,
+    };
+  });
+
+  document.getElementById('ch2-year').textContent = String(year);
+
+  const ctx = document.getElementById('chartMonthly').getContext('2d');
+  if(CHARTS.monthly) CHARTS.monthly.destroy();
+  CHARTS.monthly = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels: ML,
+      datasets:[
+        {
+          label: LANG==='th'?'# หลักสูตร':'# Courses',
+          data: mData.map(d=>d.courses),
+          backgroundColor:'#2563EB',
+          borderRadius:5,
+          yAxisID:'y'
+        },
+        {
+          label: LANG==='th'?'# คนที่อบรม':'# Employees',
+          data: mData.map(d=>d.emps),
+          backgroundColor:'rgba(15,118,110,0.75)',
+          borderRadius:5,
+          yAxisID:'y'
+        }
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{ legend:{ position:'bottom', labels:{boxWidth:12,font:{size:11}} } },
+      scales:{
+        y:{ beginAtZero:true, grid:{color:'#f0f0f0'} },
+        x:{ grid:{display:false} }
+      }
+    }
+  });
+}
+
+/* ── DEPARTMENT DRILL-DOWN TABLE ── */
+function renderDeptTable(totalEmp){
+  // Compute dept stats
+  deptStats = {};
+  DATA.forEach(r=>{
+    const d = r.dept || 'Unknown';
+    if(!deptStats[d]) deptStats[d]={ids:new Set(),hours:0,cost:0,courses:{}};
+    deptStats[d].ids.add(r.id);
+    deptStats[d].hours += r.hours;
+    deptStats[d].cost  += r.cost;
+    // per-course drill-down
+    if(!deptStats[d].courses[r.course]) deptStats[d].courses[r.course]={emps:new Set(),hours:0,status:{}};
+    deptStats[d].courses[r.course].emps.add(r.id);
+    deptStats[d].courses[r.course].hours += r.hours;
+    deptStats[d].courses[r.course].status[r.status] = (deptStats[d].courses[r.course].status[r.status]||0)+1;
+  });
+
+  // Sort
+  let sorted = Object.entries(deptStats);
+  if(sortCol === 'dept')   sorted.sort((a,b)=> sortAsc ? a[0].localeCompare(b[0]) : b[0].localeCompare(a[0]));
+  if(sortCol === 'emps')   sorted.sort((a,b)=> sortAsc ? a[1].ids.size-b[1].ids.size : b[1].ids.size-a[1].ids.size);
+  if(sortCol === 'hours')  sorted.sort((a,b)=> sortAsc ? a[1].hours-b[1].hours : b[1].hours-a[1].hours);
+  if(sortCol === 'avghrs') sorted.sort((a,b)=>{
+    const av=a[1].hours/a[1].ids.size, bv=b[1].hours/b[1].ids.size;
+    return sortAsc ? av-bv : bv-av;
+  });
+  if(sortCol === 'cost')   sorted.sort((a,b)=> sortAsc ? a[1].cost-b[1].cost : b[1].cost-a[1].cost);
+  if(!sortCol) sorted.sort((a,b)=>b[1].hours-a[1].hours); // default: highest hours first
+
+  const totalCost = DATA.reduce((s,r)=>s+r.cost,0);
+
+  const thArr = [
+    {key:'dept',   th:'หน่วยงาน',        en:'Department'},
+    {key:'emps',   th:'# คนที่อบรม',     en:'# Trained'},
+    {key:'hours',  th:'ชั่วโมงรวม',       en:'Total Hours'},
+    {key:'avghrs', th:'เฉลี่ยชม./คน',    en:'Avg Hrs/Person'},
+    {key:'cost',   th:'Cost รวม (฿)',     en:'Total Cost (฿)'},
+    {key:null,     th:'Status',           en:'Status'},
+    {key:null,     th:'',                 en:''},
+  ];
+
+  const arrowFor = k => {
+    if(sortCol!==k) return '<span class="sort-arrow">↕</span>';
+    return sortAsc ? '<span class="sort-arrow">↑</span>' : '<span class="sort-arrow">↓</span>';
+  };
+
+  const html = `
+  <table class="dept-tbl" id="dept-tbl">
+    <thead>
+      <tr>
+        ${thArr.map(h=> h.key
+          ? `<th onclick="sortBy('${h.key}')">${LANG==='th'?h.th:h.en} ${arrowFor(h.key)}</th>`
+          : `<th>${LANG==='th'?h.th:h.en}</th>`
+        ).join('')}
+      </tr>
+    </thead>
+    <tbody>
+      ${sorted.map(([dept,v],idx)=>{
+        const n = v.ids.size;
+        const avgH = v.hours/n;
+        const barCls = avgH>=20?'bf-g':avgH>=15?'bf-y':'bf-r';
+        const compCount = DATA.filter(r=>r.dept===dept&&r.status==='Completed').length;
+        const onpCount  = DATA.filter(r=>r.dept===dept&&r.status==='On-Process').length;
+        const totalDeptRecs = DATA.filter(r=>r.dept===dept).length;
+        const statusHtml = `
+          <span class="badge bd-ok">${compCount} ✓</span>
+          <span class="badge bd-on">${onpCount} ⟳</span>`;
+        return `
+          <tr onclick="toggleDrill('drill-${idx}')" style="cursor:pointer;">
+            <td><strong>${dept}</strong> <span style="font-size:10px;color:#888;">▶</span></td>
+            <td style="text-align:center">${n}</td>
+            <td style="text-align:center">${fN(v.hours)}</td>
+            <td style="text-align:center;">
+              ${avgH.toFixed(1)}
+              <div class="bar-wrap"><div class="bar-fill ${barCls}" style="width:${Math.min(100,avgH/20*100)}%"></div></div>
+            </td>
+            <td style="text-align:right">${hasCost && v.cost>0 ? fB(v.cost) : '—'}</td>
+            <td>${statusHtml}</td>
+            <td style="font-size:10px;color:#aaa;">${totalDeptRecs} records</td>
+          </tr>
+          <tr class="drill-row" id="drill-${idx}">
+            <td colspan="7">
+              ${buildDrillTable(dept, v)}
+            </td>
+          </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+
+  document.getElementById('dept-content').innerHTML = html;
+}
+
+function buildDrillTable(dept, v){
+  const courses = Object.entries(v.courses).sort((a,b)=>b[1].hours-a[1].hours);
+  const rows = courses.map(([course, cv])=>{
+    const n = cv.emps.size;
+    const comp = cv.status['Completed']||0;
+    const onp  = cv.status['On-Process']||0;
+    const ns   = cv.status['Not Started']||0;
+    return `<tr>
+      <td>${course}</td>
+      <td style="text-align:center">${n}</td>
+      <td style="text-align:center">${fN(cv.hours)}</td>
+      <td style="text-align:center">${(cv.hours/n).toFixed(1)} hrs</td>
+      <td>
+        ${comp>0?`<span class="badge bd-ok">${comp} Completed</span> `:''}
+        ${onp>0?`<span class="badge bd-on">${onp} On-Process</span> `:''}
+        ${ns>0?`<span class="badge bd-no">${ns} Not Started</span>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div class="drill-inner">
+      <div class="drill-title">📌 ${dept} — รายละเอียดตามหลักสูตร</div>
+      <table class="drill-tbl">
+        <thead><tr>
+          <th>${LANG==='th'?'ชื่อหลักสูตร':'Course Name'}</th>
+          <th>${LANG==='th'?'# คน':'# Employees'}</th>
+          <th>${LANG==='th'?'ชั่วโมงรวม':'Total Hours'}</th>
+          <th>${LANG==='th'?'เฉลี่ยชม./คน':'Avg Hrs/Person'}</th>
+          <th>Status</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function toggleDrill(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const isOpen = el.style.display === 'table-row';
+  // Close all drill rows
+  document.querySelectorAll('.drill-row').forEach(r=>r.style.display='none');
+  // Update arrows
+  document.querySelectorAll('.dept-tbl tbody tr:not(.drill-row)').forEach(r=>{
+    const arrow=r.querySelector('span[style]');
+    if(arrow) arrow.textContent='▶';
+  });
+  if(!isOpen){
+    el.style.display='table-row';
+    const parentRow = el.previousElementSibling;
+    if(parentRow){
+      const arrow=parentRow.querySelector('span:last-child');
+      if(arrow&&arrow.textContent==='▶') arrow.textContent='▼';
+    }
+  }
+}
+
+function sortBy(col){
+  if(sortCol===col) sortAsc=!sortAsc;
+  else{ sortCol=col; sortAsc=false; }
+  const totalEmp=parseInt(document.getElementById('cfg-emp').value)||[...new Set(DATA.map(r=>r.id))].length;
+  renderDeptTable(totalEmp);
+}
+
+/* ═══════════════════════════════════════════
+   EXPORT PDF  — fixed: ฿ symbol, CE date, correct % calc
+═══════════════════════════════════════════ */
+function exportPDF(){
+  if(!DATA.length){ alert(LANG==='th'?'กรุณา Upload ข้อมูลก่อน':'Please upload data first'); return; }
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF('p','mm','a4');  // portrait A4
+
+  // ── helpers ──────────────────────────────────
+  // jsPDF helvetica supports only latin — replace ฿ with "THB " for safety
+  const safeB  = v => 'THB ' + Math.round(v).toLocaleString('en');
+  const safeN  = v => Math.round(v).toLocaleString('en');
+  const safeP  = (v,d=1) => v.toFixed(d)+'%';
+  // Always use CE (Gregorian) date regardless of browser locale
+  const now    = new Date();
+  const ceDate = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+
+  // ── calc (unique employees, same as JS renderKPIs) ──
+  const totalEmp     = parseInt(document.getElementById('cfg-emp').value)||[...new Set(DATA.map(r=>r.id))].length;
+  const uniqueIds    = [...new Set(DATA.map(r=>r.id))];
+  const completedIds = [...new Set(DATA.filter(r=>r.status==='Completed').map(r=>r.id))];
+  const onProcIds    = [...new Set(DATA.filter(r=>r.status==='On-Process'&&!completedIds.includes(r.id)).map(r=>r.id))];
+  const notYet       = Math.max(0, totalEmp - completedIds.length - onProcIds.length);
+  const compPct      = completedIds.length / totalEmp * 100;
+  const totalHrs     = DATA.reduce((s,r)=>s+r.hours,0);
+  const avgHrs       = totalHrs / (uniqueIds.length||1);   // per unique employee, not records
+  const totalCost    = DATA.reduce((s,r)=>s+r.cost,0);
+  const courses      = [...new Set(DATA.map(r=>r.course))].length;
+
+  // ── dept summary ──
+  const dMap={};
+  DATA.forEach(r=>{
+    if(!dMap[r.dept]) dMap[r.dept]={ids:new Set(),hours:0,cost:0};
+    dMap[r.dept].ids.add(r.id);
+    dMap[r.dept].hours+=r.hours;
+    dMap[r.dept].cost+=r.cost;
+  });
+  const depts=Object.entries(dMap).sort((a,b)=>b[1].hours-a[1].hours);
+
+  pdf.setFont('helvetica');
+  let y=18;
+
+  // ── HEADER ──
+  pdf.setFontSize(16); pdf.setTextColor(27,43,75);
+  pdf.text('Executive Training Dashboard Report',15,y); y+=8;
+  pdf.setFontSize(9);  pdf.setTextColor(100,100,100);
+  pdf.text('(c) 2025 HR Digital Products by Pattamapanee Thassakhorn',15,y); y+=5;
+  pdf.text('Generated: '+ceDate,15,y); y+=5;
+  pdf.setDrawColor(234,88,12); pdf.setLineWidth(0.5);
+  pdf.line(15,y,195,y); y+=8;
+
+  // ── KPI BOX ──
+  pdf.setFontSize(12); pdf.setTextColor(27,43,75);
+  pdf.text('KPI Summary',15,y); y+=7;
+  pdf.setFontSize(10); pdf.setTextColor(50,50,50);
+
+  const kpiRows=[
+    ['Training Completion Rate', `${safeP(compPct)}  (${completedIds.length} of ${totalEmp} employees)`],
+    ['Avg Training Hours / Employee', `${avgHrs.toFixed(1)} hrs  (Target: 20 hrs)`],
+    ...(hasCost?[['Total Training Cost (YTD)', safeB(totalCost)]]: [['Total Training Cost (YTD)','— (no cost data)']]),
+    ['Total Unique Courses', `${courses} courses`],
+    ['Employees On-Process', `${onProcIds.length} employees`],
+    ['Employees Not Yet Trained', `${notYet} employees  (${safeP(notYet/totalEmp*100)})`],
+  ];
+  kpiRows.forEach(([label,val])=>{
+    pdf.setFont('helvetica','bold'); pdf.text(label+':',20,y);
+    pdf.setFont('helvetica','normal'); pdf.text(val,90,y);
+    y+=6;
+  });
+  y+=4;
+  pdf.setDrawColor(200,200,200); pdf.line(15,y,195,y); y+=8;
+
+  // ── TRAINING STATUS ──
+  pdf.setFontSize(12); pdf.setTextColor(27,43,75); pdf.setFont('helvetica','bold');
+  pdf.text('Training Status Distribution',15,y); y+=7;
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(10); pdf.setTextColor(50,50,50);
+  [
+    ['Trained (Completed)',  completedIds.length, compPct, [16,185,129]],
+    ['On-Process',           onProcIds.length,    onProcIds.length/totalEmp*100, [245,158,11]],
+    ['Not Yet Trained',      notYet,              notYet/totalEmp*100, [239,68,68]],
+  ].forEach(([label,count,pct,rgb])=>{
+    pdf.setFillColor(rgb[0],rgb[1],rgb[2]);
+    pdf.roundedRect(20,y-4,8,5,1,1,'F');
+    pdf.setTextColor(50,50,50);
+    pdf.text(`${label}: ${count} employees (${safeP(pct)})`,32,y);
+    // mini bar
+    const barW = Math.round(pct * 0.8);
+    pdf.setFillColor(rgb[0],rgb[1],rgb[2]);
+    pdf.roundedRect(120,y-3.5,barW,4,1,1,'F');
+    pdf.setFillColor(230,230,230);
+    pdf.roundedRect(120+barW,y-3.5,80-barW,4,1,1,'F');
+    y+=7;
+  });
+  y+=4;
+  pdf.setDrawColor(200,200,200); pdf.line(15,y,195,y); y+=8;
+
+  // ── DEPT TABLE ──
+  pdf.setFontSize(12); pdf.setTextColor(27,43,75); pdf.setFont('helvetica','bold');
+  pdf.text('Department Summary',15,y); y+=7;
+
+  // Table header
+  pdf.setFillColor(37,99,235);
+  pdf.roundedRect(15,y-4,180,7,1,1,'F');
+  pdf.setFontSize(9); pdf.setTextColor(255,255,255); pdf.setFont('helvetica','bold');
+  pdf.text('Department',17,y); pdf.text('# Trained',80,y);
+  pdf.text('Total Hrs',110,y); pdf.text('Avg Hrs/Person',138,y);
+  if(hasCost) pdf.text('Total Cost',172,y);
+  y+=8;
+
+  depts.forEach(([dept,v],i)=>{
+    if(y>265){ pdf.addPage(); y=20; }
+    const n=v.ids.size;
+    const avgH=v.hours/n;
+    if(i%2===0){ pdf.setFillColor(248,250,252); pdf.rect(15,y-4,180,7,'F'); }
+    pdf.setTextColor(50,50,50); pdf.setFont('helvetica','normal'); pdf.setFontSize(9);
+    pdf.text(dept,17,y);
+    pdf.text(String(n),85,y);
+    pdf.text(safeN(v.hours),115,y);
+    pdf.text(avgH.toFixed(1)+' hrs',143,y);
+    if(hasCost) pdf.text(safeB(v.cost),172,y);
+    y+=7;
+  });
+
+  y+=5;
+  pdf.setDrawColor(234,88,12); pdf.setLineWidth(0.3); pdf.line(15,y,195,y); y+=5;
+  pdf.setFontSize(8); pdf.setTextColor(150,150,150); pdf.setFont('helvetica','italic');
+  pdf.text('(c) 2025 HR Digital Products by Pattamapanee Thassakhorn | Single Company License',15,y);
+
+  pdf.save('Executive_Training_Dashboard.pdf');
+}
+
+/* ═══════════════════════════════════════════
+   DOWNLOAD TEMPLATE
+═══════════════════════════════════════════ */
+function downloadTemplate(){
+  const r1=['Employee ID','Name','Department','Course Name','Training Date','Hours','Status','Cost (฿)','Category','Provider'];
+  const r2=['รหัสพนักงาน','ชื่อ-นามสกุล','หน่วยงาน','ชื่อหลักสูตร','วันที่อบรม','ชั่วโมง','สถานะ','ค่าใช้จ่าย (฿)','หมวดหมู่','ผู้ให้บริการ'];
+  const s=[
+    ['EMP0001','สมชาย ใจดี','Finance','Advanced Excel','2024-01-15',8,'Completed',3500,'Hard Skills','Internal'],
+    ['EMP0002','สมหญิง รักเรียน','HR','Leadership Essentials','2024-02-20',16,'Completed',12000,'Leadership','External Vendor'],
+    ['EMP0003','มานะ ขยันดี','IT','Python for HR','2024-03-10',12,'On-Process',5000,'Hard Skills','Online Platform'],
+    ['EMP0004','กมลา สุขใจ','Operations','Safety Training','2024-01-05',4,'Completed',1500,'Safety','Internal'],
+    ['EMP0005','ประพัทธ์ ชัยดี','Sales','Customer Service','2024-04-18',8,'Not Started',0,'Soft Skills',''],
+    ['','','','','','','','','',''],
+    ['[NOTE]','Status: Completed | On-Process | Not Started','','','','','','','Category: Hard Skills | Soft Skills | Leadership | Safety','Provider: Internal | External Vendor | Online Platform'],
+  ];
+  const ws=XLSX.utils.aoa_to_sheet([r1,r2,...s]);
+  ws['!cols']=r1.map(()=>({wch:22}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Data Entry');
+  XLSX.writeFile(wb,'Training_Dashboard_Template_v2.xlsx');
+}
+
+/* ═══════════════════════════════════════════
+   INIT — demo data
+═══════════════════════════════════════════ */
+window.onload=()=>{
+  DATA=[
+    {id:'EMP001',name:'สมชาย ใจดี',dept:'Finance',course:'Advanced Excel',date:new Date('2024-01-15'),hours:8,status:'Completed',cost:3500,category:'Hard Skills',provider:'Internal'},
+    {id:'EMP002',name:'สมหญิง รักเรียน',dept:'HR',course:'Leadership',date:new Date('2024-02-20'),hours:16,status:'Completed',cost:12000,category:'Leadership',provider:'External Vendor'},
+    {id:'EMP003',name:'มานะ ขยันดี',dept:'IT',course:'Python',date:new Date('2024-03-10'),hours:12,status:'On-Process',cost:5000,category:'Hard Skills',provider:'Online Platform'},
+    {id:'EMP004',name:'กมลา สุขใจ',dept:'Operations',course:'Safety Training',date:new Date('2024-01-05'),hours:4,status:'Completed',cost:1500,category:'Safety',provider:'Internal'},
+    {id:'EMP005',name:'ประพัทธ์ ชัยดี',dept:'Sales',course:'Customer Service',date:new Date('2024-04-18'),hours:8,status:'Completed',cost:4000,category:'Soft Skills',provider:'External Vendor'},
+    {id:'EMP006',name:'วิชัย มั่นใจ',dept:'Marketing',course:'Communication',date:new Date('2024-05-12'),hours:6,status:'Completed',cost:3000,category:'Soft Skills',provider:'Internal'},
+    {id:'EMP007',name:'ปรียา มีสุข',dept:'Finance',course:'ISO 9001',date:new Date('2024-06-25'),hours:24,status:'Completed',cost:8000,category:'Hard Skills',provider:'External Vendor'},
+    {id:'EMP008',name:'ธนา รักงาน',dept:'Logistics',course:'Safety Drill',date:new Date('2024-07-11'),hours:4,status:'Completed',cost:1200,category:'Safety',provider:'Internal'},
+    {id:'EMP009',name:'นิตยา ขยันทำ',dept:'HR',course:'EQ Training',date:new Date('2024-08-20'),hours:8,status:'On-Process',cost:5500,category:'Soft Skills',provider:'External Vendor'},
+    {id:'EMP010',name:'สมศักดิ์ ดีใจ',dept:'IT',course:'Data Analysis',date:new Date('2024-09-08'),hours:20,status:'Completed',cost:9000,category:'Hard Skills',provider:'Online Platform'},
+    {id:'EMP011',name:'กาญจนา มีแก้ว',dept:'Accounting',course:'Excel Advanced',date:new Date('2024-11-22'),hours:8,status:'Completed',cost:3500,category:'Hard Skills',provider:'Internal'},
+    {id:'EMP012',name:'พิชัย ใจดีมาก',dept:'Operations',course:'Project Management',date:new Date('2024-12-05'),hours:24,status:'Completed',cost:10000,category:'Hard Skills',provider:'External Vendor'},
+    {id:'EMP013',name:'รัตนา ขยันมาก',dept:'Logistics',course:'Lean 5S',date:new Date('2024-10-14'),hours:8,status:'Completed',cost:2500,category:'Hard Skills',provider:'Internal'},
+    {id:'EMP014',name:'ชัยภัทร มีชัย',dept:'Finance',course:'Financial Modeling',date:new Date('2024-09-20'),hours:16,status:'On-Process',cost:7000,category:'Hard Skills',provider:'External Vendor'},
+    {id:'EMP015',name:'วันดี สุขสม',dept:'Marketing',course:'Digital Marketing',date:new Date('2024-08-05'),hours:8,status:'Completed',cost:4500,category:'Hard Skills',provider:'Online Platform'},
+    {id:'EMP001',name:'สมชาย ใจดี',dept:'Finance',course:'Leadership',date:new Date('2024-03-18'),hours:16,status:'Completed',cost:11000,category:'Leadership',provider:'External Vendor'},
+    {id:'EMP016',name:'ศิริพร แสนดี',dept:'HR',course:'Recruitment Skills',date:new Date('2024-04-09'),hours:8,status:'Completed',cost:4000,category:'Hard Skills',provider:'Internal'},
+    {id:'EMP017',name:'บุญมี ใฝ่รู้',dept:'Sales',course:'Negotiation',date:new Date('2024-05-22'),hours:12,status:'Not Started',cost:0,category:'Soft Skills',provider:''},
+  ];
+  hasCost=true; hasCat=true; hasProv=true;
+  document.getElementById('cfg-emp').value='20';
+  document.getElementById('cfg-yr').value='2024';
+  renderAll();
+};
+</script>
+</body>
+</html>
